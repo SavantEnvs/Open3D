@@ -1,0 +1,9 @@
+project: savantenvs/Open3D
+target: fuzz-tio-spz
+testsuite:
+  - https://$MAYHEM_DOMAIN/$MAYHEM_PROJECT/$MAYHEM_TARGET/testsuite.tar
+  - file://mayhem/fuzz-tio-spz/testsuite
+cmds:
+  - cmd: /mayhem/fuzz_tio_spz
+    libfuzzer: true
+    timeout: 10

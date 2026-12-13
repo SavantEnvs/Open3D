@@ -1,0 +1,9 @@
+project: savantenvs/Open3D
+target: fuzz-ply
+testsuite:
+  - https://$MAYHEM_DOMAIN/$MAYHEM_PROJECT/$MAYHEM_TARGET/testsuite.tar
+  - file://mayhem/fuzz-ply/testsuite
+cmds:
+  - cmd: /mayhem/fuzz_ply
+    libfuzzer: true
+    timeout: 10

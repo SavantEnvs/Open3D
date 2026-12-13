@@ -1,0 +1,9 @@
+project: savantenvs/Open3D
+target: fuzz-segment-plane
+testsuite:
+  - https://$MAYHEM_DOMAIN/$MAYHEM_PROJECT/$MAYHEM_TARGET/testsuite.tar
+  - file://mayhem/fuzz-segment-plane/testsuite
+cmds:
+  - cmd: /mayhem/fuzz_segment_plane
+    libfuzzer: true
+    timeout: 10

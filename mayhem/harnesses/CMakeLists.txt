@@ -1,0 +1,32 @@
+# Fuzz harnesses (O3D_MODE=fuzz) or the known-answer self-test (O3D_MODE=test), linked against an
+# installed libOpen3D (CMAKE_PREFIX_PATH). Driven by mayhem/build.sh.
+cmake_minimum_required(VERSION 3.24)
+project(open3d_mayhem C CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(Open3D REQUIRED)
+
+if(O3D_MODE STREQUAL "test")
+    add_executable(o3d_selftest ${CMAKE_CURRENT_SOURCE_DIR}/../test/o3d_selftest.cpp)
+    target_link_libraries(o3d_selftest PRIVATE Open3D::Open3D)
+    set_target_properties(o3d_selftest PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${O3D_OUT})
+    return()
+endif()
+
+separate_arguments(ENGINE UNIX_COMMAND "${FUZZ_ENGINE}")
+add_library(lsan_off OBJECT ${LSAN_OFF})
+add_library(standalone_main OBJECT ${STANDALONE_MAIN})
+set_source_files_properties(${STANDALONE_MAIN} PROPERTIES LANGUAGE C)
+file(GLOB HARNESSES ${CMAKE_CURRENT_SOURCE_DIR}/fuzz_*.cpp)
+foreach(h ${HARNESSES})
+    get_filename_component(name ${h} NAME_WE)
+    add_library(${name}_obj OBJECT ${h})
+    target_link_libraries(${name}_obj PRIVATE Open3D::Open3D)
+    add_executable(${name} $<TARGET_OBJECTS:${name}_obj> $<TARGET_OBJECTS:lsan_off>)
+    target_link_libraries(${name} PRIVATE Open3D::Open3D)
+    target_link_options(${name} PRIVATE ${ENGINE})
+    add_executable(${name}-standalone $<TARGET_OBJECTS:${name}_obj> $<TARGET_OBJECTS:lsan_off>
+                   $<TARGET_OBJECTS:standalone_main>)
+    target_link_libraries(${name}-standalone PRIVATE Open3D::Open3D)
+    set_target_properties(${name} ${name}-standalone PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${O3D_OUT})
+endforeach()

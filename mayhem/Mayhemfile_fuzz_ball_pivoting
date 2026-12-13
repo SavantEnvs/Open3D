@@ -1,0 +1,9 @@
+project: savantenvs/Open3D
+target: fuzz-ball-pivoting
+testsuite:
+  - https://$MAYHEM_DOMAIN/$MAYHEM_PROJECT/$MAYHEM_TARGET/testsuite.tar
+  - file://mayhem/fuzz-ball-pivoting/testsuite
+cmds:
+  - cmd: /mayhem/fuzz_ball_pivoting
+    libfuzzer: true
+    timeout: 10
